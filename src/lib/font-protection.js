@@ -4,7 +4,7 @@
 
 export const FONT_FAMILY_DENYLIST = [
   // Icon (HIGH)
-  'font awesome', 'fontawesome', 'material icons', 'material symbols', 'codicon',
+  'font awesome', 'fontawesome', 'material icons', 'material symbols', 'google symbols', 'codicon',
   'icomoon', 'katfont', 'pcgamer', 'etmodules', 'etbuilder', 'cloudapp',
   // Icon (MED)
   'ionicons', 'bootstrap-icons', 'glyphicons', 'glyphicon', 'octicons',
@@ -35,7 +35,12 @@ export const FONT_FAMILY_DENYLIST_RISKY = ['symbol', 'maestro'];
 
 // Weak secondary hint only. Never use alone (FA class prefixes were refuted as reliable).
 export const ICON_CLASS_HINT_RE =
-  /\b(fa|fas|far|fab|fal|fad|fa-solid|fa-regular|fa-brands|fa-light|fa-duotone|fa-thin|fa-sharp|material-icons|material-symbols(?:-outlined|-rounded|-sharp)?|glyphicon|codicon|octicon|mdi|zmdi|ri|bi|ti|ph|typcn|dashicons|wi|bx|oi|el|ai|iconfont)\b/i;
+  /\b(fa|fas|far|fab|fal|fad|fa-solid|fa-regular|fa-brands|fa-light|fa-duotone|fa-thin|fa-sharp|google-symbols|material-icons|material-symbols(?:-outlined|-rounded|-sharp)?|glyphicon|codicon|octicon|mdi|zmdi|ri|bi|ti|ph|typcn|dashicons|wi|bx|oi|el|ai|iconfont)\b/i;
+
+// These classes render icon names such as "dark_mode" through font ligatures.
+// Their text length is therefore not a useful safeguard against false positives.
+const LIGATURE_ICON_CLASS_HINT_RE =
+  /\b(?:google-symbols|material-icons|material-symbols(?:-outlined|-rounded|-sharp)?)\b/i;
 
 export const PUA_RANGES = [
   [0xe000, 0xf8ff],     // BMP PUA
@@ -106,6 +111,7 @@ export function shouldProtect(info, extra = []) {
   if (isProtectedFamily(fontFamily, extra)) return true;
   if (isProtectedFamily(pseudoFontFamily, extra)) return true;
   if (isPuaText(text)) return true;
+  if (LIGATURE_ICON_CLASS_HINT_RE.test(String(className || ''))) return true;
   if (hasIconClassHint(className) && (!text || text.trim().length <= 3)) return true;
   return false;
 }

@@ -10,6 +10,7 @@ describe('isProtectedFamily', () => {
     expect(isProtectedFamily('"Font Awesome 6 Free", sans-serif')).toBe(true);
     expect(isProtectedFamily('FontAwesome')).toBe(true);
     expect(isProtectedFamily('Material Icons')).toBe(true);
+    expect(isProtectedFamily('"Google Symbols", sans-serif')).toBe(true);
     expect(isProtectedFamily('codicon')).toBe(true);
   });
   it('honours the user extra denylist, compiled once per extra array', () => {
@@ -64,6 +65,7 @@ describe('hasIconClassHint', () => {
   it('matches common icon class tokens', () => {
     expect(hasIconClassHint('fa fa-home')).toBe(true);
     expect(hasIconClassHint('material-icons')).toBe(true);
+    expect(hasIconClassHint('google-symbols UXGQCd')).toBe(true);
     expect(hasIconClassHint('codicon codicon-add')).toBe(true);
   });
   it('does not match arbitrary classes', () => {
@@ -84,6 +86,10 @@ describe('shouldProtect', () => {
   });
   it('protects class-hint + short text', () => {
     expect(shouldProtect({ fontFamily: 'Arial', className: 'fa fa-star', text: '' })).toBe(true);
+  });
+  it('protects known ligature-icon classes even when the icon name is long', () => {
+    expect(shouldProtect({ fontFamily: 'Arial', className: 'google-symbols UXGQCd', text: 'dark_mode' })).toBe(true);
+    expect(shouldProtect({ fontFamily: 'Arial', className: 'material-symbols-outlined', text: 'settings_accessibility' })).toBe(true);
   });
   it('does NOT protect class-hint with long real text', () => {
     expect(shouldProtect({ fontFamily: 'Arial', className: 'icon-wrapper', text: 'Add to favorites' })).toBe(false);
